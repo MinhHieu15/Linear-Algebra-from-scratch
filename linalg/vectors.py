@@ -115,5 +115,10 @@ def linear_combination(coeffs, vectors):
     >>> linear_combination([2, 3], [[1, 0], [0, 1]])
     array([2., 3.])
     """
-    raise NotImplementedError
+    if len(coeffs) != len(vectors):
+        raise ValueError("Need one coefficient per vector")
+    result = np.zeros(len(vectors[0]))
+    for i in range(len(vectors)):
+        result = add(result, scale(coeffs[i], vectors[i]))
+    return result
 
