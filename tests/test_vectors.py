@@ -7,8 +7,10 @@ import pytest
 from linalg.vectors import (
     add,
     as_vector,
+    dot,
     is_zero_vector,
     linear_combination,
+    norm,
     scale,
     sub,
     vectors_close,
@@ -16,6 +18,7 @@ from linalg.vectors import (
 
 DAY5 = pytest.mark.skip(reason="Day 5: delete the @DAY5 lines when done")
 DAY6 = pytest.mark.skip(reason="Day 6: delete the @DAY6 lines when done")
+DAY7 = pytest.mark.skip(reason="Day 7: delete the @DAY7 lines when done")
 
 
 
@@ -167,3 +170,52 @@ def test_linear_combination_rejects_wrong_number_of_coeffs():
 def test_sub_self_gives_zero():
     v = np.array([1.5, -2., 3.])
     assert is_zero_vector(sub(v,v))
+
+
+# ---- Day 7: dot and norm ----
+
+
+@DAY7
+def test_dot_small_example():
+    assert dot([1, 2, 3], [4, -5, 6]) == 12.0
+
+
+@DAY7
+def test_dot_matches_numpy():
+    rng = np.random.default_rng(7)
+    u = rng.normal(size=6)
+    v = rng.normal(size=6)
+    np.testing.assert_allclose(dot(u, v), np.dot(u, v))
+
+
+@DAY7
+def test_dot_rejects_different_lengths():
+    with pytest.raises(ValueError):
+        dot([1, 2], [1, 2, 3])
+
+
+@DAY7
+def test_dot_is_symmetric():
+    rng = np.random.default_rng(7)
+    u = rng.normal(size=5)
+    v = rng.normal(size=5)
+    assert np.isclose(dot(u, v), dot(v, u))
+
+
+@DAY7
+def test_norm_small_example():
+    assert norm([3, 4]) == 5.0
+
+
+@DAY7
+def test_norm_matches_numpy():
+    rng = np.random.default_rng(7)
+    v = rng.normal(size=6)
+    np.testing.assert_allclose(norm(v), np.linalg.norm(v))
+
+
+@DAY7
+def test_dot_with_itself_is_norm_squared():
+    rng = np.random.default_rng(7)
+    v = rng.normal(size=6)
+    assert np.isclose(dot(v, v), norm(v) ** 2)

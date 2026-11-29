@@ -122,3 +122,27 @@ def linear_combination(coeffs, vectors):
         result = add(result, scale(coeffs[i], vectors[i]))
     return result
 
+
+def dot(u, v):
+    """Day 7: return the dot product u . v = u[0]*v[0] + u[1]*v[1] + ...
+
+    Start from total = 0.0 and add u[i] * v[i] in a for loop.
+    Do not use np.dot or @ here (that is what the tests compare against).
+    Raise ValueError if the lengths differ.
+
+    >>> dot([1, 2, 3], [4, -5, 6])
+    12.0
+    """
+    raise NotImplementedError
+
+
+def norm(v):
+    """Day 7: return the length (L2 norm) of v: the square root of v . v.
+
+    Build it from your own dot and np.sqrt. Never np.linalg.norm here.
+
+    >>> norm([3, 4])
+    5.0
+    """
+    raise NotImplementedError
+
