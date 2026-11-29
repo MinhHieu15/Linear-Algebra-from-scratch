@@ -163,3 +163,7 @@ def test_linear_combination_of_columns_is_matrix_times_vector():
 def test_linear_combination_rejects_wrong_number_of_coeffs():
     with pytest.raises(ValueError):
         linear_combination([1, 2], [[1, 0]])
+
+def test_sub_self_gives_zero():
+    v = np.array([1.5, -2., 3.])
+    assert is_zero_vector(sub(v,v))
