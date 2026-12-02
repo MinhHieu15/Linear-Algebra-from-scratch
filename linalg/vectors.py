@@ -133,7 +133,14 @@ def dot(u, v):
     >>> dot([1, 2, 3], [4, -5, 6])
     12.0
     """
-    raise NotImplementedError
+    u = as_vector(u)
+    v = as_vector(v)
+    if len(u) != len(v):
+        raise ValueError("Vectors must have the same length!")
+    total = 0.0
+    for i in range(len(u)):
+        total = total + u[i] * v[i]
+    return total
 
 
 def norm(v):
