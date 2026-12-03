@@ -151,5 +151,7 @@ def norm(v):
     >>> norm([3, 4])
     5.0
     """
-    raise NotImplementedError
+    v = as_vector(v)
+    return np.sqrt(np.dot(v,v))
+
 
