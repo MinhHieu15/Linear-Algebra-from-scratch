@@ -6,7 +6,9 @@ import pytest
 
 from linalg.vectors import (
     add,
+    angle,
     as_vector,
+    cosine_similarity,
     dot,
     is_zero_vector,
     linear_combination,
@@ -19,6 +21,7 @@ from linalg.vectors import (
 DAY5 = pytest.mark.skip(reason="Day 5: delete the @DAY5 lines when done")
 DAY6 = pytest.mark.skip(reason="Day 6: delete the @DAY6 lines when done")
 DAY7 = pytest.mark.skip(reason="Day 7: delete the @DAY7 lines when done")
+DAY8 = pytest.mark.skip(reason="Day 8: delete the @DAY8 lines when done")
 
 
 
@@ -212,3 +215,54 @@ def test_dot_with_itself_is_norm_squared():
 def test_norm_of_scaled_vector():
     v = np.array([1.0, 2.0, 2.0])
     assert np.isclose(norm(scale(-3,v)), 3*norm(v))
+
+
+# ---- Day 8: cosine similarity and angle ----
+
+
+@DAY8
+def test_cosine_similarity_small_example():
+    assert np.isclose(cosine_similarity([1, 0], [1, 1]), 1 / np.sqrt(2))
+
+
+@DAY8
+def test_cosine_similarity_matches_numpy():
+    rng = np.random.default_rng(8)
+    u = rng.normal(size=6)
+    v = rng.normal(size=6)
+    expected = np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v))
+    np.testing.assert_allclose(cosine_similarity(u, v), expected)
+
+
+@DAY8
+def test_cosine_similarity_ignores_length():
+    u = np.array([1.0, 2.0, 3.0])
+    v = np.array([4.0, -5.0, 6.0])
+    assert np.isclose(cosine_similarity(10 * u, v), cosine_similarity(u, v))
+
+
+@DAY8
+def test_cosine_similarity_rejects_zero_vector():
+    with pytest.raises(ValueError):
+        cosine_similarity([0, 0], [1, 2])
+
+
+@DAY8
+def test_angle_small_example():
+    assert np.isclose(angle([1, 0], [0, 2]), np.pi / 2)
+
+
+@DAY8
+def test_angle_matches_numpy():
+    rng = np.random.default_rng(8)
+    u = rng.normal(size=6)
+    v = rng.normal(size=6)
+    cos = np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v))
+    np.testing.assert_allclose(angle(u, v), np.arccos(cos))
+
+
+@DAY8
+def test_angle_of_parallel_vectors_is_zero_not_nan():
+    # Without np.clip the cosine here is 1.0000000000000002 and arccos gives nan.
+    u = np.array([0.3, 0.7])
+    assert angle(u, 3 * u) == 0.0

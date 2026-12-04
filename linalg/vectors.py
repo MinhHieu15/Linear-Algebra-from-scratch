@@ -155,3 +155,28 @@ def norm(v):
     return np.sqrt(np.dot(v,v))
 
 
+def cosine_similarity(u, v):
+    """Day 8: return cos(theta) = (u . v) / (|u| * |v|), a number from -1 to 1.
+
+    Build it from your own dot and norm.
+    Raise ValueError if u or v is the zero vector (it has no direction).
+    Use is_zero_vector for that check.
+
+    >>> cosine_similarity([1, 0], [-2, 0])
+    -1.0
+    """
+    raise NotImplementedError
+
+
+def angle(u, v):
+    """Day 8: return the angle between u and v in radians, from 0 to pi.
+
+    Use np.arccos on your own cosine_similarity. Rounding can give 1.0000000000000002,
+    and np.arccos of that is nan, so first clip the cosine to [-1, 1] with np.clip.
+
+    >>> angle([1, 0], [0, 2])
+    1.5707963267948966
+    """
+    raise NotImplementedError
+
+
