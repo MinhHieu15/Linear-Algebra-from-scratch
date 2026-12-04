@@ -173,28 +173,20 @@ def test_sub_self_gives_zero():
 
 
 # ---- Day 7: dot and norm ----
-
-
-@DAY7
 def test_dot_small_example():
     assert dot([1, 2, 3], [4, -5, 6]) == 12.0
 
-
-@DAY7
 def test_dot_matches_numpy():
     rng = np.random.default_rng(7)
     u = rng.normal(size=6)
     v = rng.normal(size=6)
     np.testing.assert_allclose(dot(u, v), np.dot(u, v))
 
-
-@DAY7
 def test_dot_rejects_different_lengths():
     with pytest.raises(ValueError):
         dot([1, 2], [1, 2, 3])
 
 
-@DAY7
 def test_dot_is_symmetric():
     rng = np.random.default_rng(7)
     u = rng.normal(size=5)
@@ -202,19 +194,16 @@ def test_dot_is_symmetric():
     assert np.isclose(dot(u, v), dot(v, u))
 
 
-@DAY7
 def test_norm_small_example():
     assert norm([3, 4]) == 5.0
 
 
-@DAY7
 def test_norm_matches_numpy():
     rng = np.random.default_rng(7)
     v = rng.normal(size=6)
     np.testing.assert_allclose(norm(v), np.linalg.norm(v))
 
 
-@DAY7
 def test_dot_with_itself_is_norm_squared():
     rng = np.random.default_rng(7)
     v = rng.normal(size=6)
