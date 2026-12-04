@@ -23,6 +23,27 @@ PLAYLIST = "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8h
 STATE = Path.home() / ".la_reminder.json"
 TOTAL_DAYS = 60
 
+FIX_PROMPT = """\
+Day {day} of a "Linear Algebra from scratch" study repo (the current directory) has unfinished work.
+The checker found:
+{todo}
+
+Fix exactly these items and nothing else:
+- Failing tests: fix the code in linalg/ (not the tests) until `.venv/Scripts/python.exe -m pytest -q` passes.
+- Empty tasks in notebooks/day{day:02d}_*.ipynb: write the code for each listed task into its empty code cell
+  (the code cell right after that task's markdown). Follow the task text so the output matches its **Expected**.
+  If the task says to write a function in linalg/, write it there with a plain for loop and no np.linalg.
+  If it says to delete the @DAY{day} lines in tests/, do that.
+- Saved errors: fix the code in those cells and clear their error output.
+- 'Check yourself' not answered: add one Markdown cell right after the "## Check yourself" cell that answers
+  each question in 1-2 short sentences.
+- Unanswered notes in notes/day{day:02d}.md: under each listed "- question:" line, add the answer as
+  "  - answer" (2 spaces, dash, space); a second line of the same answer starts with 4 spaces.
+
+Rules: use NotebookEdit for notebook cells. Leave Bonus tasks alone. Short, simple English. Do not change other
+days' files, README.md or ROADMAP.md. Do not commit. Run pytest at the end, then give a 3-line summary.
+"""
+
 NEXT_DAY_PROMPT = """\
 You are creating Day {n} of a 60-day "Linear Algebra from scratch" study repo (the current directory).
 Day {prev} is finished. The learner studies in English; keep the English short and simple.
@@ -285,6 +306,46 @@ def proxy_problem():
                 "Start it, then press Create again.")
 
 
+def claude_task(win, status, buttons, prompt, label, on_done):
+    """Run Claude Code headless on `prompt` in the repo, show a timer in `status`,
+    then call on_done(output) back in the UI thread."""
+    claude = shutil.which("claude")
+    problem = (None if claude else "Claude Code (the 'claude' command) was not found. Ask Claude in chat instead.") \
+        or proxy_problem()
+    if problem:
+        status.config(text="✗ " + problem, fg=RED)
+        return
+    for b in buttons:
+        b.config(state="disabled")
+    win.protocol("WM_DELETE_WINDOW", lambda: None)  # don't close while Claude works
+    result, t0 = {}, dt.datetime.now()
+
+    def work():
+        try:
+            p = subprocess.run(
+                [claude, "-p", "--permission-mode", "acceptEdits", "--allowedTools",
+                 "Read,Write,Edit,NotebookEdit,Glob,Grep,Bash(.venv/Scripts/python.exe -m pytest:*)"],
+                input=prompt, cwd=ROOT, capture_output=True, encoding="utf-8", errors="replace",
+                timeout=20 * 60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            result["out"] = (p.stdout or p.stderr).strip()
+        except subprocess.TimeoutExpired:
+            result["out"] = "Timed out after 20 minutes."
+
+    def poll():
+        if "out" not in result:
+            secs = int((dt.datetime.now() - t0).total_seconds())
+            status.config(text=f"{label}…  {secs // 60}:{secs % 60:02d}", fg=MUTED)
+            win.after(1000, poll)
+            return
+        win.protocol("WM_DELETE_WINDOW", win.destroy)
+        for b in buttons:
+            b.config(state="normal")
+        on_done(result["out"])
+
+    threading.Thread(target=work, daemon=True).start()
+    poll()
+
+
 def first_commit_date():
     first = git("log", "--reverse", "--date=short", "--format=%ad").split()
     return dt.date.fromisoformat(first[0]) if first else dt.date.today()
@@ -469,7 +530,6 @@ def show(week=False):
 
     def make_next():
         n = day + 1
-        claude = shutil.which("claude")
         win = tk.Toplevel(root, bg=CARD, padx=px(16), pady=px(12))
         win.title(f"Make Day {n}")
         win.attributes("-topmost", True)
@@ -484,11 +544,6 @@ def show(week=False):
 
         line(f"DAY {n}", MUTED, True, 9)
         line(title_of(rows[n][2]), TEXT, True, 14)
-        if not claude:
-            line("\nClaude Code (the 'claude' command) was not found, so the app can't write the day. "
-                 f"Ask Claude in chat instead: \"Create Day {n}\".", RED)
-            tk.Button(win, text="Close", command=win.destroy, padx=10).pack(anchor="e", pady=(10, 0))
-            return
         line("\nClaude will create the notebook and the notes for this day, with Core and Bonus tasks, "
              "and add function stubs and tests if the day needs them. It doesn't commit anything.")
         line("Takes about 2–5 minutes and uses your Claude usage.", MUTED)
@@ -498,50 +553,22 @@ def show(week=False):
         cancel = tk.Button(row, text="Cancel", command=win.destroy, padx=10)
         cancel.pack(side="right", padx=(6, 0))
 
+        def finished(out):
+            made = list((ROOT / "notebooks").glob(f"day{n:02d}_*.ipynb"))
+            if made:
+                status.config(text=f"✓ Day {n} is ready: {made[0].name}\n\n{out[-400:]}", fg=GREEN)
+                cancel.config(text=f"Open Day {n}", command=lambda: (reload.update(again=True), root.destroy()))
+                go.config(state="disabled")
+            else:
+                status.config(text="✗ Something went wrong:\n" + out[-400:], fg=RED)
+                cancel.config(text="Close")
+                go.config(text="Try again")
+
         def start():
-            problem = proxy_problem()
-            if problem:
-                status.config(text="✗ " + problem, fg=RED)
-                return
-            status.config(fg=MUTED)
-            go.config(state="disabled")
-            cancel.config(state="disabled")
-            win.protocol("WM_DELETE_WINDOW", lambda: None)  # don't close while Claude works
-            result, t0 = {}, dt.datetime.now()
+            claude_task(win, status, [go, cancel], NEXT_DAY_PROMPT.format(n=n, prev=day),
+                        f"Claude is writing Day {n}", finished)
 
-            def work():
-                try:
-                    p = subprocess.run(
-                        [claude, "-p", "--permission-mode", "acceptEdits", "--allowedTools",
-                         "Read,Write,Edit,Glob,Grep,Bash(.venv/Scripts/python.exe -m pytest:*)"],
-                        input=NEXT_DAY_PROMPT.format(n=n, prev=day), cwd=ROOT, capture_output=True,
-                        encoding="utf-8", errors="replace", timeout=20 * 60,
-                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-                    result["out"] = (p.stdout or p.stderr).strip()
-                except subprocess.TimeoutExpired:
-                    result["out"] = "Timed out after 20 minutes."
-
-            def poll():
-                if "out" not in result:
-                    secs = int((dt.datetime.now() - t0).total_seconds())
-                    status.config(text=f"Claude is writing Day {n}…  {secs // 60}:{secs % 60:02d}")
-                    win.after(1000, poll)
-                    return
-                made = list((ROOT / "notebooks").glob(f"day{n:02d}_*.ipynb"))
-                if made:
-                    status.config(text=f"✓ Day {n} is ready: {made[0].name}\n\n{result['out'][-400:]}", fg=GREEN)
-                    cancel.config(text=f"Open Day {n}", state="normal", command=lambda: (
-                        reload.update(again=True), root.destroy()))
-                else:
-                    status.config(text="✗ Something went wrong:\n" + result["out"][-400:], fg=RED)
-                    cancel.config(text="Close", state="normal", command=win.destroy)
-                    go.config(state="normal", text="Try again")
-                win.protocol("WM_DELETE_WINDOW", win.destroy)
-
-            threading.Thread(target=work, daemon=True).start()
-            poll()
-
-        go = tk.Button(row, text=f"Create Day {n}", command=start, padx=14, bg=GREEN, fg="white")
+        go = tk.Button(row, text=f"Create Day {n}", command=start, padx=14, bg=GREEN, fg="white", disabledforeground="#cdebd3")
         go.pack(side="right")
 
     def check_and_commit():
@@ -614,8 +641,56 @@ def show(week=False):
         line(verdict, color, True, 11)
         default = commit_msg if finished else f"wip: day {day:02d} {title_of(commit_msg).lower()}"
 
+        todo = ([f"Failing tests: {', '.join(failed) or out[-1]}"] if tests.returncode != 0 else []) + \
+               [f"Notebook: {p}" for p in problems] + [f'Unanswered in notes: "{q}"' for q in notes]
+
+        def fix():
+            fwin = tk.Toplevel(root, bg=CARD, padx=px(16), pady=px(12))
+            fwin.title(f"Fix Day {day}")
+            fwin.attributes("-topmost", True)
+            fwin.transient(root)
+            fwin.grab_set()
+
+            def fline(text, color=TEXT, bold=False, size=10):
+                lbl = tk.Label(fwin, text=text, bg=CARD, fg=color, anchor="w", justify="left",
+                               wraplength=px(420), font=(FONT, size, "bold" if bold else "normal"))
+                lbl.pack(fill="x")
+                return lbl
+
+            fline("CLAUDE WILL FIX", MUTED, True, 9)
+            for t in todo[:8]:
+                fline("   •  " + t.replace("`", ""))
+            if len(todo) > 8:
+                fline(f"   … and {len(todo) - 8} more")
+            fline("\nBonus tasks are left alone. Nothing is committed: you check the result first.", MUTED)
+            fline("Takes about 2–5 minutes and uses your Claude usage.", MUTED)
+            status = fline("", MUTED)
+            frow = tk.Frame(fwin, bg=CARD)
+            frow.pack(fill="x", pady=(10, 0))
+            fcancel = tk.Button(frow, text="Cancel", command=fwin.destroy, padx=10)
+            fcancel.pack(side="right", padx=(6, 0))
+
+            def fixed(output):
+                status.config(text="✓ Done. Read what changed before you commit.\n"
+                                   "In VS Code: File: Revert File on the notebook, then Restart and Run All.\n\n"
+                                   + output[-400:], fg=GREEN)
+                fgo.config(state="disabled")
+                fcancel.config(text="Show new report", command=lambda: (fwin.destroy(), win.destroy(),
+                                                                       check_and_commit()))
+
+            fgo = tk.Button(frow, text="Fix it", padx=14, bg="#9a6700", fg="white", disabledforeground="#e8dcc0",
+                            command=lambda: claude_task(fwin, status, [fgo, fcancel],
+                                                        FIX_PROMPT.format(day=day, todo="\n".join(
+                                                            "- " + t for t in todo)),
+                                                        f"Claude is fixing Day {day}", fixed))
+            fgo.pack(side="right")
+
         if not can_commit:
-            tk.Button(win, text="Close", command=win.destroy, padx=10).pack(anchor="e", pady=(10, 0))
+            brow = tk.Frame(win, bg=CARD)
+            brow.pack(fill="x", pady=(10, 0))
+            tk.Button(brow, text="Close", command=win.destroy, padx=10).pack(side="right", padx=(6, 0))
+            if todo:
+                tk.Button(brow, text="Fix", command=fix, padx=14, bg="#9a6700", fg="white").pack(side="right")
             return
 
         line("\nCOMMIT MESSAGE", MUTED, True)
@@ -666,6 +741,8 @@ def show(week=False):
         cancel.pack(side="right", padx=(6, 0))
         go = tk.Button(row, text="Commit", command=do_commit, padx=14, bg=GREEN, fg="white")
         go.pack(side="right")
+        if todo:
+            tk.Button(row, text="Fix", command=fix, padx=14, bg="#9a6700", fg="white").pack(side="left")
 
     for text, cmd in [("Close", root.destroy), ("Snooze", snooze),
                       ("Week", lambda: week_window(root, day, dates)),

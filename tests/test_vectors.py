@@ -208,3 +208,7 @@ def test_dot_with_itself_is_norm_squared():
     rng = np.random.default_rng(7)
     v = rng.normal(size=6)
     assert np.isclose(dot(v, v), norm(v) ** 2)
+
+def test_norm_of_scaled_vector():
+    v = np.array([1.0, 2.0, 2.0])
+    assert np.isclose(norm(scale(-3,v)), 3*norm(v))
