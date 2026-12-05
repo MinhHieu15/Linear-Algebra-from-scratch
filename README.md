@@ -34,3 +34,4 @@ pytest
 | 04 | Why linear algebra: apples & bananas, parameter space | [notebook](notebooks/day04_parameter_space.ipynb) | [notes](notes/day04.md) |
 | 05 | Vector add and scale | [notebook](notebooks/day05_add_scale.ipynb) · [vectors.py](inalg/vectors.py) | [notes](notes/day05.md) |
 | 07 | Dot product and L2 norm | [notebook](notebooks/day07_dot_norm.ipynb) | [notes](notes/day07.md) |
+| 08 | Angle and cosine similarity | [notebook](notebooks/day08_cosine.ipynb) | [notes](notes/day08.md) |

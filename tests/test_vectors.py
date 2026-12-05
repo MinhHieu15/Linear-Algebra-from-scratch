@@ -219,13 +219,9 @@ def test_norm_of_scaled_vector():
 
 # ---- Day 8: cosine similarity and angle ----
 
-
-@DAY8
 def test_cosine_similarity_small_example():
     assert np.isclose(cosine_similarity([1, 0], [1, 1]), 1 / np.sqrt(2))
 
-
-@DAY8
 def test_cosine_similarity_matches_numpy():
     rng = np.random.default_rng(8)
     u = rng.normal(size=6)
@@ -233,26 +229,18 @@ def test_cosine_similarity_matches_numpy():
     expected = np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v))
     np.testing.assert_allclose(cosine_similarity(u, v), expected)
 
-
-@DAY8
 def test_cosine_similarity_ignores_length():
     u = np.array([1.0, 2.0, 3.0])
     v = np.array([4.0, -5.0, 6.0])
     assert np.isclose(cosine_similarity(10 * u, v), cosine_similarity(u, v))
 
-
-@DAY8
 def test_cosine_similarity_rejects_zero_vector():
     with pytest.raises(ValueError):
         cosine_similarity([0, 0], [1, 2])
 
-
-@DAY8
 def test_angle_small_example():
     assert np.isclose(angle([1, 0], [0, 2]), np.pi / 2)
 
-
-@DAY8
 def test_angle_matches_numpy():
     rng = np.random.default_rng(8)
     u = rng.normal(size=6)
@@ -261,8 +249,11 @@ def test_angle_matches_numpy():
     np.testing.assert_allclose(angle(u, v), np.arccos(cos))
 
 
-@DAY8
 def test_angle_of_parallel_vectors_is_zero_not_nan():
     # Without np.clip the cosine here is 1.0000000000000002 and arccos gives nan.
     u = np.array([0.3, 0.7])
     assert angle(u, 3 * u) == 0.0
+
+def test_cosine_of_opposite_vectors():
+    v = np.array([1.0, 2.0])
+    assert np.isclose(cosine_similarity(v, scale(-1, v)), -1)
