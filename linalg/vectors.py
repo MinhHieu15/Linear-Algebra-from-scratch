@@ -182,5 +182,32 @@ def angle(u, v):
     1.5707963267948966
     """
     return np.arccos(np.clip(cosine_similarity(u, v), -1.0, 1.0))
-    
+
+
+def scalar_projection(s, r):
+    """Day 9: return the scalar projection of s onto r: (r . s) / |r|.
+
+    It is the signed length of the shadow of s on the line of r.
+    It is negative when the angle between s and r is more than 90 degrees.
+    Build it from your own dot and norm.
+    Raise ValueError if r is the zero vector (there is no line to project onto).
+
+    >>> scalar_projection([10, 5], [3, 4])
+    10.0
+    """
+    raise NotImplementedError
+
+
+def vector_projection(s, r):
+    """Day 9: return the vector projection of s onto r: ((r . s) / (r . r)) * r.
+
+    It is the shadow of s on the line of r, as a vector that points along r.
+    Build it from your own dot and scale.
+    Raise ValueError if r is the zero vector.
+
+    >>> vector_projection([10, 5], [3, 4])
+    array([6., 8.])
+    """
+    raise NotImplementedError
+
 

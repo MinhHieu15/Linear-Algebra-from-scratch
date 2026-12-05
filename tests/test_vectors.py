@@ -13,8 +13,10 @@ from linalg.vectors import (
     is_zero_vector,
     linear_combination,
     norm,
+    scalar_projection,
     scale,
     sub,
+    vector_projection,
     vectors_close,
 )
 
@@ -22,6 +24,7 @@ DAY5 = pytest.mark.skip(reason="Day 5: delete the @DAY5 lines when done")
 DAY6 = pytest.mark.skip(reason="Day 6: delete the @DAY6 lines when done")
 DAY7 = pytest.mark.skip(reason="Day 7: delete the @DAY7 lines when done")
 DAY8 = pytest.mark.skip(reason="Day 8: delete the @DAY8 lines when done")
+DAY9 = pytest.mark.skip(reason="Day 9: delete the @DAY9 lines when done")
 
 
 
@@ -257,3 +260,47 @@ def test_angle_of_parallel_vectors_is_zero_not_nan():
 def test_cosine_of_opposite_vectors():
     v = np.array([1.0, 2.0])
     assert np.isclose(cosine_similarity(v, scale(-1, v)), -1)
+
+
+# ---- Day 9: scalar and vector projection ----
+
+@DAY9
+def test_scalar_projection_small_example():
+    assert np.isclose(scalar_projection([10, 5], [3, 4]), 10.0)
+
+@DAY9
+def test_scalar_projection_matches_numpy():
+    rng = np.random.default_rng(9)
+    s = rng.normal(size=6)
+    r = rng.normal(size=6)
+    np.testing.assert_allclose(scalar_projection(s, r), np.dot(r, s) / np.linalg.norm(r))
+
+@DAY9
+def test_scalar_projection_rejects_zero_r():
+    with pytest.raises(ValueError):
+        scalar_projection([1, 2], [0, 0])
+
+@DAY9
+def test_vector_projection_small_example():
+    np.testing.assert_allclose(vector_projection([10, 5], [3, 4]), np.array([6.0, 8.0]))
+
+@DAY9
+def test_vector_projection_matches_numpy():
+    rng = np.random.default_rng(9)
+    s = rng.normal(size=6)
+    r = rng.normal(size=6)
+    expected = (np.dot(r, s) / np.dot(r, r)) * r
+    np.testing.assert_allclose(vector_projection(s, r), expected)
+
+@DAY9
+def test_vector_projection_leftover_is_perpendicular():
+    rng = np.random.default_rng(9)
+    s = rng.normal(size=6)
+    r = rng.normal(size=6)
+    leftover = s - vector_projection(s, r)
+    assert np.isclose(np.dot(leftover, r), 0.0)
+
+@DAY9
+def test_vector_projection_rejects_zero_r():
+    with pytest.raises(ValueError):
+        vector_projection([1, 2], [0, 0])
