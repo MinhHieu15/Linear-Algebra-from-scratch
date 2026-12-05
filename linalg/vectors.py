@@ -165,7 +165,11 @@ def cosine_similarity(u, v):
     >>> cosine_similarity([1, 0], [-2, 0])
     -1.0
     """
-    raise NotImplementedError
+    u = as_vector(u)
+    v = as_vector(v)
+    if is_zero_vector(u) or is_zero_vector(v):
+        raise ValueError('Zero vector has no direction')
+    return dot(u,v) / (norm(u)*norm(v))
 
 
 def angle(u, v):
