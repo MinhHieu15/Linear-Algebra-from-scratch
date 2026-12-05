@@ -181,6 +181,6 @@ def angle(u, v):
     >>> angle([1, 0], [0, 2])
     1.5707963267948966
     """
-    raise NotImplementedError
-
+    return np.arccos(np.clip(cosine_similarity(u, v), -1.0, 1.0))
+    
 
