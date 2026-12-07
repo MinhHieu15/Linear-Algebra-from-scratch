@@ -195,7 +195,12 @@ def scalar_projection(s, r):
     >>> scalar_projection([10, 5], [3, 4])
     10.0
     """
-    raise NotImplementedError
+    s = as_vector(s)
+    r = as_vector(r)
+    if is_zero_vector(r):
+        raise ValueError('There is no line to project onto')
+    return dot(r,s) / norm(r)
+
 
 
 def vector_projection(s, r):
@@ -208,6 +213,10 @@ def vector_projection(s, r):
     >>> vector_projection([10, 5], [3, 4])
     array([6., 8.])
     """
-    raise NotImplementedError
+    s = as_vector(s)
+    r = as_vector(r)
+    if is_zero_vector(r):
+        raise ValueError('There is no line to project onto')
+    return scale(dot(r,s)/dot(r,r), r)
 
 
