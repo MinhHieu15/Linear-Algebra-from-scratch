@@ -290,3 +290,13 @@ def test_vector_projection_leftover_is_perpendicular():
 def test_vector_projection_rejects_zero_r():
     with pytest.raises(ValueError):
         vector_projection([1, 2], [0, 0])
+
+def test_projection_twice_changes_nothing():
+    rng = np.random.default_rng(9)
+
+    s = rng.random(3)
+    r = rng.random(3)
+
+    p = vector_projection(s, r)
+
+    np.testing.assert_allclose(vector_projection(p, r), p)

@@ -35,3 +35,4 @@ pytest
 | 05 | Vector add and scale | [notebook](notebooks/day05_add_scale.ipynb) · [vectors.py](inalg/vectors.py) | [notes](notes/day05.md) |
 | 07 | Dot product and L2 norm | [notebook](notebooks/day07_dot_norm.ipynb) | [notes](notes/day07.md) |
 | 08 | Angle and cosine similarity | [notebook](notebooks/day08_cosine.ipynb) | [notes](notes/day08.md) |
+| 09 | Scalar and vector projection | [notebook](notebooks/day09_projection.ipynb) | [notes](notes/day09.md) |

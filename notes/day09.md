@@ -7,10 +7,20 @@
 Answer each in 1–2 lines:
 
 - What is the scalar projection of `s` onto `r`, and what is its formula:
+  - It is the length of the shadow of `s` on the line of `r`.
+    The formula is `(r . s) / |r|`.
 - What is the vector projection, and how is it different from the scalar projection:
+  - It is the shadow as a vector: `p = ((r . s) / (r . r)) * r`.
+    The scalar projection is only a number (a length), the vector projection is a vector along `r`.
 - Why is the vector projection divided by `r . r` and not by `|r|`:
+  - Multiplying by `r` adds one more `|r|` to the length.
+    Dividing by `r . r = |r|^2` cancels both, so the length of `r` does not matter.
 - What does a negative scalar projection mean in a picture:
+  - The angle between `s` and `r` is more than 90 degrees.
+    The shadow falls behind the origin, pointing the other way from `r`.
 - Why is the leftover `s - p` at a right angle to `r`:
+  - `p` takes all of `s` that lies along `r`, so nothing along `r` is left in `s - p`.
+    So `(s - p) . r = 0`, which means a right angle.
 
 ## Worked examples by hand
 
