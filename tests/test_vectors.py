@@ -8,6 +8,7 @@ from linalg.vectors import (
     add,
     angle,
     as_vector,
+    change_basis_orthogonal,
     cosine_similarity,
     dot,
     is_zero_vector,
@@ -25,6 +26,7 @@ DAY6 = pytest.mark.skip(reason="Day 6: delete the @DAY6 lines when done")
 DAY7 = pytest.mark.skip(reason="Day 7: delete the @DAY7 lines when done")
 DAY8 = pytest.mark.skip(reason="Day 8: delete the @DAY8 lines when done")
 DAY9 = pytest.mark.skip(reason="Day 9: delete the @DAY9 lines when done")
+DAY10 = pytest.mark.skip(reason="Day 10: delete the @DAY10 lines when done")
 
 
 
@@ -300,3 +302,56 @@ def test_projection_twice_changes_nothing():
     p = vector_projection(s, r)
 
     np.testing.assert_allclose(vector_projection(p, r), p)
+
+
+# ---- Day 10: change of basis via projection ----
+
+
+def random_orthogonal_basis(rng, n):
+    # Columns of Q from QR are at right angles; give each a different length.
+    q, _ = np.linalg.qr(rng.normal(size=(n, n)))
+    lengths = rng.uniform(0.5, 3.0, size=n)
+    return [lengths[i] * q[:, i] for i in range(n)]
+
+
+@DAY10
+def test_change_basis_small_example():
+    coords = change_basis_orthogonal([3, 4], [[2, 1], [-2, 4]])
+    np.testing.assert_allclose(coords, np.array([2.0, 0.5]))
+
+
+@DAY10
+def test_change_basis_matches_numpy():
+    rng = np.random.default_rng(10)
+    basis = random_orthogonal_basis(rng, 4)
+    v = rng.normal(size=4)
+    # The coordinates c solve B c = v, where the columns of B are the basis vectors.
+    expected = np.linalg.solve(np.column_stack(basis), v)
+    np.testing.assert_allclose(change_basis_orthogonal(v, basis), expected)
+
+
+@DAY10
+def test_change_basis_rebuilds_v():
+    rng = np.random.default_rng(10)
+    basis = random_orthogonal_basis(rng, 3)
+    v = rng.normal(size=3)
+    coords = change_basis_orthogonal(v, basis)
+    np.testing.assert_allclose(linear_combination(coords, basis), v)
+
+
+@DAY10
+def test_change_basis_standard_basis_gives_v():
+    v = np.array([5.0, -1.0, 2.0])
+    np.testing.assert_allclose(change_basis_orthogonal(v, np.eye(3)), v)
+
+
+@DAY10
+def test_change_basis_rejects_non_orthogonal_basis():
+    with pytest.raises(ValueError):
+        change_basis_orthogonal([3, 4], [[1, 0], [1, 1]])
+
+
+@DAY10
+def test_change_basis_rejects_zero_basis_vector():
+    with pytest.raises(ValueError):
+        change_basis_orthogonal([3, 4], [[1, 0], [0, 0]])

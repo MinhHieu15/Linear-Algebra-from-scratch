@@ -220,3 +220,19 @@ def vector_projection(s, r):
     return scale(dot(r,s)/dot(r,r), r)
 
 
+def change_basis_orthogonal(v, basis):
+    """Day 10: return the coordinates of v in an orthogonal basis.
+
+    basis is a list of vectors [b0, b1, ...] that are all at a right angle to each other.
+    The coordinate along b_i is (v . b_i) / (b_i . b_i): the number in front of b_i
+    in the vector projection of v onto b_i (Day 9).
+    Build it from your own dot.
+    Raise ValueError if a basis vector is the zero vector, or if two basis vectors
+    are not at a right angle (use a tolerance, not == 0).
+
+    >>> change_basis_orthogonal([3, 4], [[2, 1], [-2, 4]])
+    array([2. , 0.5])
+    """
+    raise NotImplementedError
+
+
