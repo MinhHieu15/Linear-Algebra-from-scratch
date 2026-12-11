@@ -11,6 +11,7 @@ from linalg.vectors import (
     change_basis_orthogonal,
     cosine_similarity,
     dot,
+    is_linearly_independent,
     is_zero_vector,
     linear_combination,
     norm,
@@ -27,6 +28,7 @@ DAY7 = pytest.mark.skip(reason="Day 7: delete the @DAY7 lines when done")
 DAY8 = pytest.mark.skip(reason="Day 8: delete the @DAY8 lines when done")
 DAY9 = pytest.mark.skip(reason="Day 9: delete the @DAY9 lines when done")
 DAY10 = pytest.mark.skip(reason="Day 10: delete the @DAY10 lines when done")
+DAY11 = pytest.mark.skip(reason="Day 11: delete the @DAY11 lines when done")
 
 
 
@@ -349,3 +351,64 @@ def test_change_basis_rejects_non_orthogonal_basis():
 def test_change_basis_rejects_zero_basis_vector():
     with pytest.raises(ValueError):
         change_basis_orthogonal([3, 4], [[1, 0], [0, 0]])
+
+# ---- Day 11: linear independence (2D/3D) ----
+
+
+def numpy_rank(vectors):
+    return np.linalg.matrix_rank(np.column_stack(vectors))
+
+
+@DAY11
+def test_independent_small_examples():
+    assert is_linearly_independent([[2, 1], [-2, 4]])
+    assert not is_linearly_independent([[1, 2], [3, 6]])
+
+
+@DAY11
+def test_independent_3d_matches_numpy():
+    rng = np.random.default_rng(11)
+    vectors = list(rng.normal(size=(3, 3)))
+    assert numpy_rank(vectors) == 3
+    assert is_linearly_independent(vectors)
+
+
+@DAY11
+def test_dependent_3d_matches_numpy():
+    rng = np.random.default_rng(11)
+    a, b = rng.normal(size=(2, 3))
+    vectors = [a, b, 2 * a - b]
+    assert numpy_rank(vectors) == 2
+    assert not is_linearly_independent(vectors)
+
+
+@DAY11
+def test_two_vectors_in_3d_match_numpy():
+    rng = np.random.default_rng(11)
+    u, v = rng.normal(size=(2, 3))
+    assert is_linearly_independent([u, v]) == (numpy_rank([u, v]) == 2)
+    assert not is_linearly_independent([u, -3 * u])
+
+
+@DAY11
+def test_more_vectors_than_dimensions_is_dependent():
+    assert not is_linearly_independent([[1, 0], [0, 1], [1, 1]])
+
+
+@DAY11
+def test_zero_vector_is_dependent():
+    assert not is_linearly_independent([[0, 0]])
+    assert not is_linearly_independent([[1, 0, 0], [0, 0, 0]])
+    assert is_linearly_independent([[0, 1]])
+
+
+@DAY11
+def test_independent_rejects_different_lengths():
+    with pytest.raises(ValueError):
+        is_linearly_independent([[1, 2], [1, 2, 3]])
+
+
+@DAY11
+def test_independent_rejects_empty_list():
+    with pytest.raises(ValueError):
+        is_linearly_independent([])

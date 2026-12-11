@@ -248,3 +248,27 @@ def change_basis_orthogonal(v, basis):
     return coords
 
 
+def is_linearly_independent(vectors, tol=1e-10):
+    """Day 11: return True if no vector in the list is a combination of the others.
+
+    This is the "naive" version for small cases. Day 46 rewrites it with rank.
+    Steps:
+    - turn each vector into a vector with as_vector; raise ValueError if the list is
+      empty or the vectors have different lengths
+    - more vectors than entries (for example 3 vectors in 2D): always dependent, so False
+    - 1 vector: independent unless it is the zero vector
+    - 2 vectors (any length): independent unless one is the zero vector or they lie on
+      the same line (Day 8: |cos| = 1, or the 2D determinant u0*v1 - u1*v0 is 0)
+    - 3 vectors of length 3: independent unless the determinant (triple product
+      u . (v x w), written out by hand) is within tol of 0
+    - any other case: raise ValueError (not supported yet)
+    Never call np.linalg here.
+
+    >>> is_linearly_independent([[2, 1], [-2, 4]])
+    True
+    >>> is_linearly_independent([[1, 2], [3, 6]])
+    False
+    """
+    raise NotImplementedError("Day 11: write is_linearly_independent")
+
+
