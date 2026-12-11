@@ -233,6 +233,18 @@ def change_basis_orthogonal(v, basis):
     >>> change_basis_orthogonal([3, 4], [[2, 1], [-2, 4]])
     array([2. , 0.5])
     """
-    raise NotImplementedError
+    v = as_vector(v)
+    vectors = [as_vector(b) for b in basis]
+    for b in vectors:
+        if is_zero_vector(b):
+            raise ValueError("Basis vector must not be the zero vector")
+    for i in range(len(vectors)):
+        for j in range(i + 1, len(vectors)):
+            if abs(dot(vectors[i], vectors[j])) > 1e-10:
+                raise ValueError("Basis vectors must be at right angles")
+    coords = np.zeros(len(vectors))
+    for i, b in enumerate(vectors):
+        coords[i] = dot(v, b) / dot(b, b)
+    return coords
 
 

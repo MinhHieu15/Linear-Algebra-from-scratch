@@ -314,13 +314,11 @@ def random_orthogonal_basis(rng, n):
     return [lengths[i] * q[:, i] for i in range(n)]
 
 
-@DAY10
 def test_change_basis_small_example():
     coords = change_basis_orthogonal([3, 4], [[2, 1], [-2, 4]])
     np.testing.assert_allclose(coords, np.array([2.0, 0.5]))
 
 
-@DAY10
 def test_change_basis_matches_numpy():
     rng = np.random.default_rng(10)
     basis = random_orthogonal_basis(rng, 4)
@@ -330,7 +328,6 @@ def test_change_basis_matches_numpy():
     np.testing.assert_allclose(change_basis_orthogonal(v, basis), expected)
 
 
-@DAY10
 def test_change_basis_rebuilds_v():
     rng = np.random.default_rng(10)
     basis = random_orthogonal_basis(rng, 3)
@@ -339,19 +336,16 @@ def test_change_basis_rebuilds_v():
     np.testing.assert_allclose(linear_combination(coords, basis), v)
 
 
-@DAY10
 def test_change_basis_standard_basis_gives_v():
     v = np.array([5.0, -1.0, 2.0])
     np.testing.assert_allclose(change_basis_orthogonal(v, np.eye(3)), v)
 
 
-@DAY10
 def test_change_basis_rejects_non_orthogonal_basis():
     with pytest.raises(ValueError):
         change_basis_orthogonal([3, 4], [[1, 0], [1, 1]])
 
 
-@DAY10
 def test_change_basis_rejects_zero_basis_vector():
     with pytest.raises(ValueError):
         change_basis_orthogonal([3, 4], [[1, 0], [0, 0]])
