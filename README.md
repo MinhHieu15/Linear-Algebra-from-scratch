@@ -37,3 +37,4 @@ pytest
 | 08 | Angle and cosine similarity | [notebook](notebooks/day08_cosine.ipynb) | [notes](notes/day08.md) |
 | 09 | Scalar and vector projection | [notebook](notebooks/day09_projection.ipynb) | [notes](notes/day09.md) |
 | 10 | Change of basis via projection | [notebook](notebooks/day10_change_basis.ipynb) · [vectors.py](inalg/vectors.py) | [notes](notes/day10.md) |
+| 11 | Linear independence check (2D/3D) | [notebook](notebooks/day11_linear_independence.ipynb) · [vectors.py](inalg/vectors.py) | [notes](notes/day11.md) |

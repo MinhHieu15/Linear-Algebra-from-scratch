@@ -269,6 +269,34 @@ def is_linearly_independent(vectors, tol=1e-10):
     >>> is_linearly_independent([[1, 2], [3, 6]])
     False
     """
-    raise NotImplementedError("Day 11: write is_linearly_independent")
+    if len(vectors) == 0:
+        raise ValueError("Need at least one vector")
+    vectors = [as_vector(v) for v in vectors]
+    n = len(vectors[0])
+    for v in vectors:
+        if len(v) != n:
+            raise ValueError("Vectors must have the same length")
+
+    if len(vectors) > n:
+        return False
+    for v in vectors:
+        if is_zero_vector(v, tol):
+            return False
+
+    if len(vectors) == 1:
+        return True
+    if len(vectors) == 2:
+        u, v = vectors
+        return bool(abs(abs(cosine_similarity(u, v)) - 1) > tol)
+    if len(vectors) == 3 and n == 3:
+        u, v, w = vectors
+        cross = [v[1] * w[2] - v[2] * w[1],
+                 v[2] * w[0] - v[0] * w[2],
+                 v[0] * w[1] - v[1] * w[0]]
+        det = 0.0
+        for i in range(3):
+            det = det + u[i] * cross[i]
+        return bool(abs(det) > tol)
+    raise ValueError("Not supported yet: use rank (Day 46)")
 
 
