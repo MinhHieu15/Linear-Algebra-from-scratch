@@ -38,3 +38,4 @@ pytest
 | 09 | Scalar and vector projection | [notebook](notebooks/day09_projection.ipynb) | [notes](notes/day09.md) |
 | 10 | Change of basis via projection | [notebook](notebooks/day10_change_basis.ipynb) · [vectors.py](inalg/vectors.py) | [notes](notes/day10.md) |
 | 11 | Linear independence check (2D/3D) | [notebook](notebooks/day11_linear_independence.ipynb) · [vectors.py](inalg/vectors.py) | [notes](notes/day11.md) |
+| 12 | Projecting noisy data onto a line | [notebook](notebooks/day12_projecting_data.ipynb) | [notes](notes/day12.md) |
