@@ -359,13 +359,11 @@ def numpy_rank(vectors):
     return np.linalg.matrix_rank(np.column_stack(vectors))
 
 
-@DAY11
 def test_independent_small_examples():
     assert is_linearly_independent([[2, 1], [-2, 4]])
     assert not is_linearly_independent([[1, 2], [3, 6]])
 
 
-@DAY11
 def test_independent_3d_matches_numpy():
     rng = np.random.default_rng(11)
     vectors = list(rng.normal(size=(3, 3)))
@@ -373,7 +371,6 @@ def test_independent_3d_matches_numpy():
     assert is_linearly_independent(vectors)
 
 
-@DAY11
 def test_dependent_3d_matches_numpy():
     rng = np.random.default_rng(11)
     a, b = rng.normal(size=(2, 3))
@@ -382,7 +379,6 @@ def test_dependent_3d_matches_numpy():
     assert not is_linearly_independent(vectors)
 
 
-@DAY11
 def test_two_vectors_in_3d_match_numpy():
     rng = np.random.default_rng(11)
     u, v = rng.normal(size=(2, 3))
@@ -390,25 +386,21 @@ def test_two_vectors_in_3d_match_numpy():
     assert not is_linearly_independent([u, -3 * u])
 
 
-@DAY11
 def test_more_vectors_than_dimensions_is_dependent():
     assert not is_linearly_independent([[1, 0], [0, 1], [1, 1]])
 
 
-@DAY11
 def test_zero_vector_is_dependent():
     assert not is_linearly_independent([[0, 0]])
     assert not is_linearly_independent([[1, 0, 0], [0, 0, 0]])
     assert is_linearly_independent([[0, 1]])
 
 
-@DAY11
 def test_independent_rejects_different_lengths():
     with pytest.raises(ValueError):
         is_linearly_independent([[1, 2], [1, 2, 3]])
 
 
-@DAY11
 def test_independent_rejects_empty_list():
     with pytest.raises(ValueError):
         is_linearly_independent([])
