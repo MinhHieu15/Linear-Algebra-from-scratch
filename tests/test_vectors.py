@@ -29,6 +29,7 @@ DAY8 = pytest.mark.skip(reason="Day 8: delete the @DAY8 lines when done")
 DAY9 = pytest.mark.skip(reason="Day 9: delete the @DAY9 lines when done")
 DAY10 = pytest.mark.skip(reason="Day 10: delete the @DAY10 lines when done")
 DAY11 = pytest.mark.skip(reason="Day 11: delete the @DAY11 lines when done")
+DAY14 = pytest.mark.skip(reason="Day 14: delete the @DAY14 lines when done")
 
 
 
@@ -404,3 +405,69 @@ def test_independent_rejects_different_lengths():
 def test_independent_rejects_empty_list():
     with pytest.raises(ValueError):
         is_linearly_independent([])
+
+
+# ---- Day 14: plain Python numbers and booleans ----
+# np.float64 is a subclass of float, so these use type(x) is float, not isinstance.
+
+
+@DAY14
+def test_dot_returns_plain_float():
+    rng = np.random.default_rng(14)
+    u, v = rng.normal(size=(2, 4))
+    result = dot(u, v)
+    assert type(result) is float
+    assert np.isclose(result, np.dot(u, v))
+
+
+@DAY14
+def test_norm_returns_plain_float():
+    rng = np.random.default_rng(14)
+    v = rng.normal(size=4)
+    result = norm(v)
+    assert type(result) is float
+    assert np.isclose(result, np.linalg.norm(v))
+
+
+@DAY14
+def test_cosine_similarity_returns_plain_float():
+    rng = np.random.default_rng(14)
+    u, v = rng.normal(size=(2, 4))
+    result = cosine_similarity(u, v)
+    assert type(result) is float
+    assert np.isclose(result, np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v)))
+
+
+@DAY14
+def test_angle_returns_plain_float():
+    u = np.array([1.0, 0.0])
+    v = np.array([1.0, 1.0])
+    result = angle(u, v)
+    assert type(result) is float
+    assert np.isclose(result, np.pi / 4)
+
+
+@DAY14
+def test_scalar_projection_returns_plain_float():
+    rng = np.random.default_rng(14)
+    s, r = rng.normal(size=(2, 4))
+    result = scalar_projection(s, r)
+    assert type(result) is float
+    assert np.isclose(result, np.dot(r, s) / np.linalg.norm(r))
+
+
+@DAY14
+def test_is_zero_vector_returns_plain_bool():
+    for v in ([0.0, 1e-12], [0.0, 0.001]):
+        result = is_zero_vector(v)
+        assert type(result) is bool
+        assert result == np.allclose(v, 0.0, rtol=0, atol=1e-10)
+
+
+@DAY14
+def test_vectors_close_returns_plain_bool():
+    u = np.array([1.0, 2.0])
+    for v in (u + 1e-12, u + 1e-3):
+        result = vectors_close(u, v)
+        assert type(result) is bool
+        assert result == np.allclose(u, v, rtol=0, atol=1e-10)
